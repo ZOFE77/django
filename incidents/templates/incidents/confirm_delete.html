@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><title>Delete Incident | CyberLab</title></head>
+<body>
+    <h1>Delete Incident</h1>
+    <p>Are you sure you want to delete the incident: <strong>{{ incident.title }}</strong>?</p>
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" style="background-color: red; color: white;">Yes, Delete</button>
+        <a href="{% url 'incidents:home' %}" style="margin-left: 10px;">Cancel</a>
+    </form>
+</body>
+</html>

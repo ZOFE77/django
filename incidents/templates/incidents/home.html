@@ -1,65 +1,53 @@
 <!DOCTYPE html>
-<html lang='en'>
-
+<html lang="es">
 <head>
-    <meta charset='UTF-8'>
+    <meta charset="UTF-8">
     <title>Cyber Incident Report System</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            background: #0f0f1a;
-            color: #cdd6f4;
-        }
-
-        h1 {
-            color: #89b4fa;
-        }
-
-        input,
-        textarea {
-            width: 100%;
-            padding: 10px;
-            margin: 8px 0;
-            background: #1e1e2e;
-            color: #cdd6f4;
-            border: 1px solid #45475a;
-            border-radius: 4px;
-        }
-
-        button {
-            background: #89b4fa;
-            color: #1e1e2e;
-            padding: 10px 24px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .incident-card {
-            background: #1e1e2e;
-            border-left: 4px solid #89b4fa;
-            padding: 12px;
-            margin: 10px 0;
-            border-radius: 4px;
-        }
+        body { background-color: #0b0f19; color: #f3f4f6; font-family: sans-serif; padding: 40px; }
+        nav { background-color: #111827; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        a { color: #60a5fa; text-decoration: none; margin-right: 15px; }
+        a:hover { text-decoration: underline; }
+        button { background-color: #ef4444; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        .card { background-color: #1f2937; padding: 20px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #3b82f6; }
+        h1 { color: #3b82f6; }
     </style>
 </head>
-
 <body>
+
+    <nav>
+        <div>
+            <span>Logged in as: <strong>{{ request.user.username }}</strong></span> | 
+            <a href="{% url 'accounts:dashboard' %}">My Dashboard</a>
+        </div>
+        <form method="POST" action="{% url 'accounts:logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </nav>
+
     <h1>🔐 Cyber Incident Report System</h1>
     <p>Report and track cybersecurity incidents.</p>
-    <h2>Report a New Incident</h2>
-    <form method='POST'> {% csrf_token %} <input type='text' name='title' placeholder='Incident Title' required>
-        <textarea name='description' rows='4' placeholder='Describe the incident...' required></textarea> <button
-            type='submit'>Submit Incident</button> </form>
-    <h2>Reported Incidents</h2> {% for incident in incidents %} <div class='incident-card'> <strong>{{ incident.title
-            }}</strong>
-        <p>{{ incident.description }}</p>
-    </div> {% empty %} <p>No incidents reported yet.</p> {% endfor %}
-</body>
+    
+    <a href="{% url 'incidents:create' %}" style="background: #3b82f6; color: white; padding: 10px 15px; border-radius: 5px; display: inline-block; margin-bottom: 20px;">Report a New Incident</a>
 
+    <h2>Reported Incidents</h2>
+    {% for incident in incidents %}
+        <div class="card">
+            <h3>{{ incident.title }}</h3>
+            <p>{{ incident.description }}</p>
+            <small>Reported by: <strong>{{ incident.reported_by.username|default:"Unknown" }}</strong></small>
+            <br><br>
+            <a href="{% url 'incidents:detail' incident.pk %}">View Details</a>
+            
+            {% if request.user.userprofile.is_admin %}
+                <a href="{% url 'incidents:update' incident.pk %}" style="color: #fbbf24;">Edit</a>
+                <a href="{% url 'incidents:delete' incident.pk %}" style="color: #f87171;">Delete</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No incidents reported yet.</p>
+    {% endfor %}
+
+</body>
 </html>

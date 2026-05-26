@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Incident Details | CyberLab</title></head>
+<body>
+    <h1>{{ incident.title }}</h1>
+    <p>{{ incident.description }}</p>
+    <p>Reported at: {{ incident.reported_at }}</p>
+    <p>Reported by: <strong>{{ incident.reported_by.username|default:"Unknown" }}</strong></p>
+    <hr>
+    <a href="{% url 'incidents:home' %}">Back to List</a>
+    {% if request.user.userprofile.is_admin %}
+        | <a href="{% url 'incidents:update' incident.pk %}">Edit This Incident</a>
+        | <a href="{% url 'incidents:delete' incident.pk %}">Delete</a>
+    {% endif %}
+</body>
+</html>
